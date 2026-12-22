@@ -8,7 +8,8 @@ const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k)
 const hex = n => '#' + n.toString(16).padStart(6, '0')
 
 const TONES = [C.violet, C.teal, C.pink, C.copper], STEPS = 8, BEAT = .21
-const PITCH = [[110, 110, 131, 131, 98, 98, 82.4, 98], [220, 262, 220, 262, 196, 247, 165, 196], [440, 523, 587, 659, 784, 659, 587, 523]]
+const PITCH = [[220, 220, 262, 262, 196, 196, 165, 196], [440, 523, 440, 523, 392, 494, 330, 392], // nothing below 165 Hz: small speakers can't play it
+  [440, 523, 587, 659, 784, 659, 587, 523]]
 export class Tonegem extends Chip {
   constructor() {
     super(3, 4.5, 300)
@@ -20,16 +21,22 @@ export class Tonegem extends Chip {
   pos(i) { return [(i % 4 - 1.5) * .66, ((i >> 2) - 3.5) * .515] }
   find(x, z) { const c = Math.round(x / .66 + 1.5), r = Math.round(z / .515 + 3.5); return c >= 0 && r >= 0 && c < 4 && r < STEPS ? r * 4 + c : -1 }
   hover(x, z) { this.over = this.find(x, z) } leave() { this.over = -1 }
-  wake() { try { this.ctx ??= new AudioContext(); this.ctx.resume() } catch { this.ctx = null } }
+  wake() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback' // or an iPhone's silent switch mutes the loop
+      if (!this.ctx) { this.ctx = new AudioContext(); this.out = this.ctx.createDynamicsCompressor(); this.out.threshold.value = -20; this.out.ratio.value = 12; this.out.attack.value = .001; this.out.connect(this.ctx.destination) }
+      this.ctx.resume()
+    } catch { this.ctx = null }
+  }
   get clock() { return this.ctx ? this.ctx.currentTime : performance.now() / 1000 }
   voice(track, step, t) {
     if (!this.ctx) return
-    const g = this.ctx.createGain(), o = this.ctx.createOscillator(), len = [.24, .32, .18, .12][track]
+    const g = this.ctx.createGain(), o = this.ctx.createOscillator(), len = [.3, .5, .26, .14][track]
     o.type = ['sawtooth', 'triangle', 'square', 'sine'][track]
     if (track < 3) o.frequency.value = PITCH[track][step]
-    else { o.frequency.setValueAtTime(step % 2 ? 2400 : 150, t); o.frequency.exponentialRampToValueAtTime(step % 2 ? 1800 : 42, t + len) }
-    g.gain.setValueAtTime([.07, .11, .035, step % 2 ? .025 : .26][track], t); g.gain.exponentialRampToValueAtTime(.0008, t + len)
-    o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + len)
+    else { o.frequency.setValueAtTime(step % 2 ? 2400 : 320, t); o.frequency.exponentialRampToValueAtTime(step % 2 ? 1800 : 70, t + len) }
+    g.gain.setValueAtTime([.22, .5, .2, step % 2 ? .12 : .45][track], t); g.gain.exponentialRampToValueAtTime(.0008, t + len)
+    o.connect(g).connect(this.out); o.start(t); o.stop(t + len)
   }
   tap(x, z) {
     const i = this.find(x, z); if (i < 0) return

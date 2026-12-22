@@ -107,7 +107,7 @@ showPower()
 
 /* ---------- layout: the DOM frames the camera ---------- */
 const narrow = matchMedia('(max-width: 54rem)')
-let W = 1, H = 1, VH = 1
+let W = 1, H = 1, VH = 1, sized3d = ''
 function layout() {
   W = canvas.clientWidth; H = canvas.clientHeight; VH = innerHeight
   for (const v of VIEWS) {
@@ -121,7 +121,8 @@ function layout() {
     v.pose = { ...fit, ...pos, dist: Math.log(H / (2 * Math.tan(rad(13)) * ppu)), ox: s.left - p.left + s.width / 2 - W / 2, oy: s.top - p.top + s.height / 2 - H / 2 }
     for (const [id] of FLOOR) v.pose['f_' + id] = id === v.chip || id === fit.also ? 1 : 0
   }
-  if (gl) { gl.setPixelRatio(Math.min(devicePixelRatio, quality)); gl.setSize(W, H, false) }
+  const size = [W, H, Math.min(devicePixelRatio, quality)].join()
+  if (gl && size !== sized3d) { sized3d = size; gl.setPixelRatio(Math.min(devicePixelRatio, quality)); gl.setSize(W, H, false) } // resizing wipes the canvas, so only when needed
   camera.aspect = W / H
 }
 let quality = matchMedia('(pointer: coarse)').matches ? 1.75 : 2
@@ -133,6 +134,7 @@ function target() {
   let t = n ? smooth(clamp((y - v.top - v.hold) / gap, 0, 1)) : 0; const out = {}
   if (still.matches) t = Math.round(t) // cut between scenes instead of flying
   for (const k of KEYS) out[k] = v.pose[k] + ((n ?? v).pose[k] - v.pose[k]) * t
+  if (v.chip && n?.chip) out.dist += Math.sin(Math.PI * t) * Math.log(1 + Math.hypot(n.pose.x - v.pose.x, n.pose.z - v.pose.z) / 9) // pull back on long flights so a block is always in view
   if (v.slide && v.pose.chip) out.oy -= held * (1 - t)
   const was = active; active = t > .5 ? i + 1 : i
   if (was !== active) { FLOOR.forEach(([id]) => $('#m-' + id).classList.toggle('now', VIEWS[active].chip === id || VIEWS[active].also === id)); wafer.want = 0; for (const c of Object.values(chips)) c.leave() }
@@ -265,14 +267,18 @@ function placeTags() {
   }
 }
 function frame(ms) {
-  const raw = Math.max(0, (ms - clock.last) / 1000), dt = Math.min(.05, raw); clock.last = ms; boot += Math.min(1, raw); if (motion) clock.t += dt; U.uTime.value = clock.t
+  const raw = Math.max(0, (ms - clock.last) / 1000), dt = Math.min(.05, raw); clock.last = ms; boot += Math.min(1, raw)
+  // Drop resolution before dropping frames. This has to run before the render: resizing wipes the canvas, and after it the page would show one empty frame.
+  if (boot > 3 && raw < .2) { slow = ease(slow, raw > .026 ? 1 : 0, dt, 1); if (slow > .8 && Math.min(devicePixelRatio, quality) > 1) { quality = Math.max(1, Math.min(devicePixelRatio, quality) - .35); slow = 0; layout() } }
+  if (motion) clock.t += dt; U.uTime.value = clock.t
   place(dt, Math.min(1, raw)); gl.render(scene, camera); placeTags()
   if (scrollY < VH) { if (nameAt.on) drawName(dt); intro.style.opacity = clamp(1.15 - scrollY / VH * 3.5, 0, 1) }
-  if (boot > 3 && raw < .2) { slow = ease(slow, raw > .026 ? 1 : 0, dt, 1); if (slow > .8 && quality > 1) { quality = Math.max(1, quality - .35); slow = 0; layout() } } // drop resolution before dropping frames
 }
 layout(); Object.assign(cur, target()); cur.dice = still.matches ? cur.dice : 1; if (!still.matches) cur.dist += .25
 let sized = innerWidth
-addEventListener('resize', () => { if (innerWidth !== sized) { sized = innerWidth; fitTitles(); fitName(); tags.forEach(t => { t.w = 0 }) } layout() })
+addEventListener('resize', () => {
+  if (innerWidth === sized && matchMedia('(pointer: coarse)').matches) return // a phone's address bar sliding away, not a new layout
+  if (innerWidth !== sized) { sized = innerWidth; fitTitles(); fitName(); tags.forEach(t => { t.w = 0 }) } layout() })
 document.fonts.ready.then(() => { fitTitles(); fitName(); layout() })
 if (gl) {
   gl.setAnimationLoop(frame)
