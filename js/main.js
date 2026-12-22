@@ -1,7 +1,10 @@
 import * as T from 'three'
 import { C, U, ease } from './film.js'
 import { FLOOR, R, Wafer } from './wafer.js'
-import { Chain, Erp, Study, Sync, Tools } from './chips.js'
+import { Chain, Erp, Study, Sync } from './chips.js'
+import { Gear, Photo, Tonegem } from './desk.js'
+import { GOAL_SECONDS } from './charge.js'
+import { PHOTOS } from './photos.js'
 import { Chess, Cpu, Tower } from './games.js'
 import { TOWERS, WAVES } from './defense.js'
 import { PROGRAMS } from './vscpu.js'
@@ -52,22 +55,24 @@ function sfx(name) {
 }
 
 /* ---------- sections, in scroll order ---------- */
-const NAME = { study: 'StudyDate', sync: 'StudySync', erp: 'Hospital ERP', tower: 'Tower Defense', chess: 'Portal Chess', cpu: 'VSCPU', chain: 'Assembler', tools: 'Desk tools' }
-const LINK = { study: 'studydate', sync: 'studysync', erp: 'hospital', tower: 'tower', chess: 'chess', cpu: 'cpu', chain: 'cpu', tools: 'tools' }
-const PLAY = ['study', 'sync', 'erp', 'tower', 'chess', 'cpu']
+const NAME = { study: 'StudyDate', sync: 'StudySync', erp: 'Hospital ERP', tower: 'Tower Defense', chess: 'Portal Chess', cpu: 'VSCPU', chain: 'Assembler', tonegem: 'Tonegem', gear: 'GearBattery', photo: 'Photography' }
+const LINK = { study: 'studydate', sync: 'studysync', erp: 'hospital', tower: 'tower', chess: 'chess', cpu: 'cpu', chain: 'cpu', tonegem: 'tonegem', gear: 'gearbattery', photo: 'photography' }
+const PLAY = ['study', 'sync', 'erp', 'tower', 'chess', 'tonegem', 'gear', 'cpu', 'photo']
 const rad = d => d * Math.PI / 180
 // w and h: how much of the world has to fit in the stage. az and el: camera direction. spread: gap between chiplets.
 const VIEWS = [
   { id: 'top', w: 408, h: 190, az: -18, el: 35, dice: 0, spin: 1, spread: 0, tall: { w: 292, h: 200, el: rad(41) } },
-  { id: 'die', w: 17.5, h: 14.5, az: 26, el: 52, dice: 1, spread: .28 },
+  { id: 'die', w: 20.5, h: 15, az: 26, el: 52, dice: 1, spread: .28 },
   { id: 'studydate', chip: 'study', w: 5, h: 5.6, az: -20, el: 58 },
   { id: 'studysync', chip: 'sync', w: 5, h: 4.4, az: 22, el: 42 },
   { id: 'hospital', chip: 'erp', w: 5.4, h: 7.6, az: -28, el: 52 },
   { id: 'tower', chip: 'tower', w: 6.7, h: 5.4, az: 14, el: 56 },
   { id: 'chess', chip: 'chess', w: 4.7, h: 4.6, az: -12, el: 53 },
+  { id: 'tonegem', chip: 'tonegem', w: 4.3, h: 5, az: 24, el: 50 },
+  { id: 'gearbattery', chip: 'gear', w: 3.8, h: 3.7, az: -20, el: 42 },
   { id: 'cpu', chip: 'cpu', also: 'chain', w: 6.4, h: 7.2, az: 28, el: 46, tall: { also: '', w: 6, h: 5.1 } },
-  { id: 'tools', chip: 'tools', w: 4.6, h: 5.4, az: -30, el: 44 },
-  { id: 'about', w: 18, h: 13.5, az: 42, el: 30, dice: 1, spread: .02 },
+  { id: 'photography', chip: 'photo', w: 6.7, h: 5.3, az: -14, el: 60 },
+  { id: 'about', w: 20.5, h: 15, az: 42, el: 30, dice: 1, spread: .02 },
   { id: 'contact', w: 268, h: 262, az: 0, el: 66, dice: 0, spin: .15, ink: 1, spread: 0 },
 ].map(v => ({ spread: 1.4, dice: 1, spin: 0, ink: 0, sink: v.chip ? 1 : 0, ...v, el: rad(v.el), az: rad(v.az), section: document.getElementById(v.id) }))
 const KEYS = ['x', 'z', 'az', 'el', 'dist', 'ox', 'oy', 'spread', 'dice', 'spin', 'ink', 'sink', ...FLOOR.map(f => 'f_' + f[0])]
@@ -81,7 +86,7 @@ try { gl = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPref
 
 const scene = new T.Scene(), root = new T.Group(), camera = new T.PerspectiveCamera(26, 1, 1, 1000); scene.add(root)
 const wafer = new Wafer(); root.add(wafer.group)
-const chips = { study: new Study(), tower: new Tower(), tools: new Tools(), cpu: new Cpu(), chain: new Chain(), chess: new Chess(), sync: new Sync(), erp: new Erp() }
+const chips = { study: new Study(), tower: new Tower(), tonegem: new Tonegem(), gear: new Gear(), photo: new Photo(), cpu: new Cpu(), chain: new Chain(), chess: new Chess(), sync: new Sync(), erp: new Erp() }
 for (const [id, x, z, w, d] of FLOOR) { const c = chips[id]; c.id = id; c.home = new T.Vector2(x + w / 2, z + d / 2); c.tilt = new T.Vector2(); root.add(c.group) }
 
 /* ---------- powering blocks ---------- */
@@ -90,13 +95,13 @@ $('#map').innerHTML = FLOOR.map(([id, x, z, w, d]) => `<rect id="m-${id}" x="${x
 $('#links').innerHTML = VIEWS.map(v => `<li><a href="#${v.id}">${v.chip ? NAME[v.chip] : { top: 'Start', die: 'The whole die', about: 'About me', contact: 'Contact' }[v.id]}</a></li>`).join('')
 function showPower() {
   for (const id of powered) { chips[id].setPowered(); $('#m-' + id).classList.add('on') }
-  $('#count').textContent = `${powered.size} of 6 powered`
+  $('#count').textContent = `${powered.size} of ${PLAY.length} powered`
 }
 for (const v of VIEWS) {
   const c = chips[v.chip]; if (!c) continue
   c.say = t => { const s = v.section.querySelector('.status'); if (s) s.textContent = t }
   c.sfx = sfx
-  c.power = () => { if (powered.has(v.chip)) return; powered.add(v.chip); store.set('powered', [...powered]); showPower(); if (powered.size === 6) $('#contact .status').textContent = 'All six blocks powered. Now leave your mark.' }
+  c.power = () => { if (powered.has(v.chip)) return; powered.add(v.chip); store.set('powered', [...powered]); showPower(); if (powered.size === PLAY.length) $('#contact .status').textContent = 'Every block powered. Now leave your mark.' }
 }
 showPower()
 
@@ -146,12 +151,12 @@ for (const v of VIEWS) {
   const stage = v.section.querySelector('.stage'), chip = chips[v.chip], surface = () => chip ? chip.group : v.spin ? wafer.group : null
   if (!surface() || !gl) continue
   let down = null
-  const point = e => local(e, surface(), v.chip === 'study' ? .85 : v.chip === 'erp' ? .9 : chip ? .08 : 0)
+  const point = e => local(e, surface(), v.chip === 'study' ? .85 : v.chip === 'erp' ? .9 : v.chip === 'photo' ? .2 : chip ? .08 : 0)
   stage.addEventListener('pointerdown', e => { if (e.button) return; const p = point(e); down = { x: e.clientX, y: e.clientY, lx: p?.x ?? 0, moved: false, last: e.clientX }; if (e.pointerType === 'mouse') stage.setPointerCapture(e.pointerId) })
   stage.addEventListener('pointermove', e => {
     const p = point(e); if (!p) return
     if (down && !down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7) { down.moved = true; if (!chip || chip.grab) stage.setPointerCapture(e.pointerId) }
-    if (chip) { if (down?.moved && chip.grab) chip.drag(p.x - down.lx, false); else if (e.pointerType !== 'touch') chip.hover(p.x, p.z) }
+    if (chip) { if (down && chip.brush) chip.expose(p.x, p.z); else if (down?.moved && chip.grab) chip.drag(p.x - down.lx, false); else if (e.pointerType !== 'touch') chip.hover(p.x, p.z) }
     else { wafer.point(p.x, p.z); if (down?.moved) { const d = e.clientX - down.last; spin += d * .005; speed = clamp(d * .25, -3, 3) } }
     if (down) down.last = e.clientX
   })
@@ -185,6 +190,11 @@ $('#kinds').addEventListener('change', e => { chips.tower.kind = e.target.value 
 const purse = () => { const g = chips.tower.game; $('#purse').textContent = `${g.credits} credits, ${g.lives} lives`; $('#wave').textContent = g.over ? 'New game' : g.running ? `Wave ${g.wave} of ${WAVES}` : g.wave ? 'Next wave' : 'Start wave' }
 chips.tower.changed = purse; purse(); on('#wave', () => chips.tower.start())
 on('#rematch', () => { chips.chess.reset(); chips.chess.say('New game. You play white.') })
+
+const tune = chips.tonegem; on('#play', () => tune.play()); on('#silence', () => tune.clear()); tune.changed = () => { $('#play').textContent = tune.playing ? 'Stop' : 'Play' }
+const gear = chips.gear; on('#unplug', () => gear.start()); gear.changed = () => { const g = gear.game; $('#timer').textContent = g.state === 'idle' ? '' : `${Math.max(0, Math.ceil(GOAL_SECONDS - g.time))} seconds left`; $('#unplug').textContent = g.state === 'idle' ? 'Start' : 'Start over' }
+const photo = chips.photo; on('#develop', () => photo.expose(0, 0, 99)); on('#again', () => { photo.next(); photo.say('New frame. Drag across the pixels to expose it.') })
+$('#again').textContent = PHOTOS.length > 1 ? 'Next photo' : 'Shoot again'
 
 const cpu = chips.cpu, source = $('#source')
 $('#programs').innerHTML = Object.entries(PROGRAMS).map(([k, p]) => `<button type="button" data-p="${k}" aria-pressed="${k === 'rings'}">${p.name}</button>`).join('')

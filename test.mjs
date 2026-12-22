@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { assemble, VSCPU, PROGRAMS, SCREEN } from './js/vscpu.js'
 import { astar } from './js/path.js'
 import { Defense } from './js/defense.js'
+import { Charge } from './js/charge.js'
 import * as chess from './js/chess.js'
 
 const run = (src, until) => { const p = assemble(src); assert(!p.error, p.error); const c = new VSCPU(p); while (!c.halted && c.count < 1e5 && c.pc !== p.symbols[until]) c.step(); return { ...c, sym: p.symbols } }
@@ -48,5 +49,11 @@ const screen = c => Array.from(c.mem.slice(SCREEN, SCREEN + 256))
   while (n < 60) { const m = chess.best(s); if (!m) break; s = chess.play(s, m); n++ }
   console.log('chess self-play:', n, 'plies,', Math.round((Date.now() - t0) / n), 'ms per move')
   assert.equal(chess.best(chess.fromFen('6k1/5ppp/8/8/8/8/8/R5K1 w - -')).t, 56) // finds the back-rank mate
+}
+{
+  const play = pick => { const g = new Charge(); g.start(); let t = 0; while (g.state === 'on') { if (t++ % 24 === 0) g.plug = pick(g); g.step(1 / 60) } return g }
+  const smart = play(g => g.level.indexOf(Math.min(...g.level))), lazy = play(() => 0)
+  console.log('charge:', smart.state, 'lowest', Math.round(Math.min(...smart.level)) + '%, never switching dies at', Math.round(lazy.time) + 's')
+  assert.equal(smart.state, 'won'); assert.equal(lazy.state, 'lost')
 }
 console.log('all checks pass')

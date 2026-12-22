@@ -172,19 +172,6 @@ export class Erp extends Chip {
   }
 }
 
-export class Tools extends Chip {
-  constructor() {
-    super(3, 5, 270)
-    this.bars = new Boxes(9, { film: .3 }); this.cells = new Boxes(8, { film: .3 }); this.pages = new Boxes(8, { film: .1 })
-    this.group.add(this.bars, this.cells, this.pages)
-  }
-  update(dt, t) {
-    for (let i = 0; i < 9; i++) { this.bars.put(i, -1.04 + i * .26, 0, -1.6, .19, .12 + 1.05 * Math.abs(Math.sin(t * (1.3 + i * .23) + i * 1.7) * Math.sin(t * .7 + i)), .5); this.bars.paint(i, mix(C.pink, C.amber, i / 8), .75) }
-    ;[.95, .38, .7, .18].forEach((v, i) => { const x = -.99 + i * .66; this.cells.put(i, x, 0, 0, .46, .1, .8); this.cells.paint(i, C.violet); const f = i === 3 ? (v + t * .12) % 1 : v; this.cells.put(4 + i, x, .1, .4 - f * .38, .36, .2, f * .76); this.cells.paint(4 + i, i === 3 ? C.teal : f < .4 ? C.pink : C.pale, .85) })
-    for (let i = 0; i < 8; i++) { const u = (t * .16 + i / 8) % 1, out = Math.min(1, Math.max(0, u * 4 - 3)); this.pages.put(i, -.6 + out * 1.2, .04 + u * .5 + Math.sin(out * Math.PI) * .4, 1.62, .86, .03, .98, out * .2); this.pages.paint(i, out > .5 ? C.pink : C.pale, .8) }
-  }
-}
-
 export class Chain extends Chip {
   constructor() {
     super(5, 2, 360)

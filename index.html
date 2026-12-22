@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Emre Bardak</title>
-<meta name="claude:search" content="Interactive 3D portfolio of Emre Bardak, a computer engineering student in Istanbul. A silicon wafer in an amber cleanroom is cut into floating chips, and each chip is a project you can play: tower defense, chess with portals, a small CPU you can program, a study-partner card deck, desk booking and pharmacy stock. Visitors can also draw a pixel doodle that prints across the wafer.">
+<meta name="claude:search" content="Interactive 3D portfolio of Emre Bardak, a computer engineering student in Istanbul. A silicon wafer in an amber cleanroom is cut into floating chips, and each chip is a project you can play: tower defense, chess with portals, a music pad, a battery juggling game, a camera sensor, a small CPU you can program and more. Visitors can also draw a pixel doodle that prints across the wafer.">
 <meta name="description" content="Emre Bardak, computer engineering student in Istanbul. Processors, toolchains and apps, all playable.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="text-scale" content="scale">
@@ -19,8 +19,8 @@
 
 <header>
   <button id="menu-button" popovertarget="menu" aria-label="Open the map of projects">
-    <svg id="map" viewBox="-6.2 -6.2 12.4 12.4" aria-hidden="true"></svg>
-    <span id="count">0 of 6 powered</span>
+    <svg id="map" viewBox="-7.7 -7.7 15.4 15.4" aria-hidden="true"></svg>
+    <span id="count">0 of 9 powered</span>
   </button>
   <nav id="menu" popover aria-label="Projects">
     <ul id="links"></ul>
@@ -44,8 +44,8 @@
   <section id="die">
     <div class="pin">
       <div class="copy">
-        <h2>One die, eight blocks</h2>
-        <p>Every block is something I've built. Six are playable, each a small browser version of the real project. Finish one and it powers up.</p>
+        <h2>One die, ten blocks</h2>
+        <p>Every block is something I've built. Nine are playable, most of them small browser versions of the real project. Finish one and it powers up.</p>
         <p>Scrolling takes you down the stack, from phone screens to logic. Tap a block to fly straight to it.</p>
       </div>
       <div class="stage"></div>
@@ -122,6 +122,36 @@
     </div>
   </section>
 
+  <section id="tonegem" class="flip">
+    <div class="pin">
+      <div class="copy">
+        <h2>Tonegem</h2>
+        <p>A light Windows music player for Spotify Premium that I wrote in Rust. It has no browser engine inside, so it stays small while it searches, queues and plays.</p>
+        <p class="facts">Playlists are cover blocks you can rearrange, with media keys, a sleep timer and your own accent colour. Unofficial, and not made by Spotify. <a href="https://github.com/emrebardak/Tonegem">Code on GitHub</a></p>
+      </div>
+      <div class="stage" tabindex="0" role="application" aria-label="Music pads, four instruments by eight beats. Arrow keys move, Enter switches a pad."></div>
+      <div class="play">
+        <div class="buttons"><button type="button" id="play">Play</button><button type="button" id="silence">Clear</button></div>
+        <p class="status" role="status">Spotify can't play in here, so this block is an instrument. Press play, then tap the pads.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="gearbattery">
+    <div class="pin">
+      <div class="copy">
+        <h2>GearBattery</h2>
+        <p>A tiny Windows tray app in C# that shows the battery of my mouse, keyboard, headset and controller. It asks each device directly over HID, so none of the vendor apps have to run.</p>
+        <p class="facts">On my PC it uses about 24 MB of memory. The colours here are the real ones: white on battery, red at 20% or less, green while charging, gray when off. <a href="https://github.com/emrebardak/GearBattery">Code on GitHub</a></p>
+      </div>
+      <div class="stage" tabindex="0" role="application" aria-label="Mouse, keyboard, headset and controller. Arrow keys move, Enter plugs in the cable."></div>
+      <div class="play">
+        <div class="buttons"><button type="button" id="unplug">Start</button><output id="timer"></output></div>
+        <p class="status" role="status">You have one cable. Tap a device to plug it in, and don't let any of them die.</p>
+      </div>
+    </div>
+  </section>
+
   <section id="cpu" class="flip">
     <div class="pin">
       <div class="copy">
@@ -140,20 +170,18 @@
     </div>
   </section>
 
-  <section id="tools">
+  <section id="photography">
     <div class="pin">
       <div class="copy">
-        <h2>For my own desk</h2>
-        <dl>
-          <dt><a href="https://github.com/emrebardak/Tonegem">Tonegem</a></dt>
-          <dd>A light Windows music player for Spotify Premium, written in Rust with no browser engine inside.</dd>
-          <dt><a href="https://github.com/emrebardak/GearBattery">GearBattery</a></dt>
-          <dd>A tray app in C# that reads the battery of my mouse, keyboard, headset and controller straight over HID, with no vendor apps running.</dd>
-          <dt><a href="https://github.com/emrebardak/FileConverter">FileConverter</a></dt>
-          <dd>Turns Office files and images into PDFs, with page editing, live preview and AI summaries. Python and Qt.</dd>
-        </dl>
+        <h2>Photography</h2>
+        <p>I also take photos. A camera sensor is a chip too, so they get a block of their own.</p>
+        <p class="facts">Each pillar is one pixel under a red, green or blue filter, the way a real sensor sees. Give them enough light and the picture develops.</p>
       </div>
-      <div class="stage"></div>
+      <div class="stage" tabindex="0" role="application" aria-label="Camera sensor. Arrow keys move, Enter exposes the pixels there."></div>
+      <div class="play">
+        <div class="buttons"><button type="button" id="develop">Expose it all</button><button type="button" id="again">Shoot again</button></div>
+        <p class="status" role="status">Drag across the pixels to expose the photo.</p>
+      </div>
     </div>
   </section>
 
@@ -167,6 +195,7 @@
           <dt>I write</dt><dd>C, C++, Java, Python, TypeScript and Verilog. English at B2, Turkish natively.</dd>
           <dt>I organize</dt><dd>CSTalk technical seminars with the IEEE Student Branch, since 2023.</dd>
           <dt>I argue</dt><dd>Four years of competitive debate, and a delegate seat at TALUF in 2025.</dd>
+          <dt>I also built</dt><dd><a href="https://github.com/emrebardak/FileConverter">FileConverter</a>, a Windows app that turns Office files and images into PDFs, with page editing and AI summaries.</dd>
           <dt>I also hold</dt><dd>The 1C:Enterprise Training Program certificate, September 2026, and a 97.27 diploma from TED Isparta College.</dd>
         </dl>
       </div>
@@ -180,6 +209,7 @@
         <h2>Sign the wafer</h2>
         <p>Chip designers have long hidden small drawings on their silicon. Draw yours and it prints on every die. Then write to me.</p>
         <p class="mail"><a href="mailto:mrbardak@icloud.com">mrbardak@icloud.com</a> <button type="button" id="copy">Copy</button></p>
+        <p class="facts"><a href="mailto:emre.bardak@std.yeditepe.edu.tr">emre.bardak@std.yeditepe.edu.tr</a> <a href="tel:+905322649838">+90 532 264 98 38</a></p>
         <p class="facts"><a href="https://github.com/emrebardak">GitHub</a> <a href="https://www.linkedin.com/in/emre-bardak">LinkedIn</a></p>
       </div>
       <div class="stage"></div>

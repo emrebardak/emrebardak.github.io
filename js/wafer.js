@@ -1,20 +1,21 @@
 import * as T from 'three'
 import { BOX, C, LIGHTING, U, filmMaterial, ease } from './film.js'
 
-export const PITCH = 12.6, R = 126
+export const DIE = [15, 12], R = 126 // die width and depth, wafer radius
+const PITCH = DIE.map(n => n + .6)
 export const FLOOR = [ // the die floorplan, in die units, centred on zero: x, z, w, d
-  ['study', -6, -6, 3, 5], ['tower', -3, -6, 6, 5], ['tools', 3, -6, 3, 5], ['cpu', -6, -1, 5, 5],
-  ['chain', -6, 4, 5, 2], ['chess', -1, -1, 4, 4], ['sync', -1, 3, 4, 3], ['erp', 3, -1, 3, 7],
+  ['study', -7.5, -6, 3, 5], ['tower', -4.5, -6, 6, 5], ['photo', 1.5, -6, 6, 5], ['cpu', -7.5, -1, 5, 5], ['chain', -7.5, 4, 5, 2],
+  ['chess', -2.5, -1, 4, 4], ['sync', -2.5, 3, 4, 3], ['erp', 1.5, -1, 3, 7], ['tonegem', 4.5, -1, 3, 4.5], ['gear', 4.5, 3.5, 3, 2.5],
 ]
 
 function floorTexture() { // r: grating angle, g: line work, b: block edge
-  const cv = document.createElement('canvas'); cv.width = cv.height = 512
-  const g = cv.getContext('2d'), k = 512 / 12
-  g.fillStyle = 'rgb(0,60,255)'; g.fillRect(0, 0, 512, 512)
+  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 512
+  const g = cv.getContext('2d'), k = 512 / DIE[1]
+  g.fillStyle = 'rgb(0,60,255)'; g.fillRect(0, 0, 640, 512)
   FLOOR.forEach(([, x, z, w, d], i) => {
-    const px = (x + 6) * k + 3, pz = (z + 6) * k + 3, pw = w * k - 6, pd = d * k - 6, a = (i * 53 + 20) % 256
+    const px = (x + DIE[0] / 2) * k + 3, pz = (z + 6) * k + 3, pw = w * k - 6, pd = d * k - 6, a = (i * 53 + 20) % 256
     g.fillStyle = `rgb(${a},120,0)`; g.fillRect(px, pz, pw, pd)
-    const step = [10, 22, 16, 8, 12, 28, 18, 14][i]
+    const step = [10, 22, 7, 8, 12, 28, 18, 14, 20, 16][i]
     for (let X = 4; X < pw - 4; X += step) for (let Z = 4; Z < pd - 4; Z += step) {
       g.fillStyle = `rgb(${(a + ((X * 7 + Z * 13) % 40)) % 256},${150 + (X * Z) % 105},0)`
       g.fillRect(px + X, pz + Z, step * .7, step * (((X + Z) / step | 0) % 3 ? .7 : .35))
@@ -35,8 +36,8 @@ export class Wafer {
   constructor() {
     const spots = []
     for (let i = -10; i <= 10; i++) for (let j = -10; j <= 10; j++) {
-      const near = Math.hypot(Math.max(0, Math.abs(i) - .5), Math.max(0, Math.abs(j) - .5)) * PITCH
-      if ((i || j) && near < R - 1) spots.push([i * PITCH, j * PITCH])
+      const near = Math.hypot(Math.max(0, Math.abs(i) - .5) * PITCH[0], Math.max(0, Math.abs(j) - .5) * PITCH[1])
+      if ((i || j) && near < R - 1) spots.push([i * PITCH[0], j * PITCH[1]])
     }
     const geo = BOX.clone()
     geo.setAttribute('home', new T.InstancedBufferAttribute(new Float32Array(spots.flat()), 2))
@@ -54,7 +55,7 @@ export class Wafer {
         mat3 turn(vec3 a, float r){ float c=cos(r),s=sin(r),k=1.-c; return mat3(c+a.x*a.x*k,a.y*a.x*k+a.z*s,a.z*a.x*k-a.y*s, a.x*a.y*k-a.z*s,c+a.y*a.y*k,a.z*a.y*k+a.x*s, a.x*a.z*k+a.y*s,a.y*a.z*k-a.x*s,c+a.z*a.z*k); }
         void main(){
           float r = length(home)/${R}.; vK = smoothstep(0.,1.,clamp(uDice*2.1 - r,0.,1.));
-          vec2 loc = position.xz*12.25; float h = lift(home), e = 1.5;
+          vec2 loc = position.xz*vec2(${DIE[0] + .25},${DIE[1] + .25}); float h = lift(home), e = 1.5;
           vec2 grad = vec2(lift(home+vec2(e,0.))-h, lift(home+vec2(0.,e))-h)/e;
           vec3 p = vec3(loc.x, position.y*.9, loc.y);
           p.y += dot(grad,loc);
@@ -90,7 +91,7 @@ export class Wafer {
           c += e*pow(1.-nv,4.)*.5;
           c = mix(c, vec3(.075,.02,.17), f.b*.85);
           if(uInk>.001){
-            vec2 cell = vL*18.-1.; float on = 0.;
+            vec2 cell = (vL-.5)*vec2(22.5,18.)+8.; float on = 0.;
             if(all(greaterThan(cell,vec2(0.)))&&all(lessThan(cell,vec2(16.)))) on = texture2D(uDoodle, cell/16.).r;
             c = mix(c, mix(c*.42+vec3(.03,0.,.08), vec3(1.,.93,.70)+rainbow*.12, on), uInk);
           }
