@@ -1,0 +1,1 @@
+{ "name": "emre-bardak-site", "private": true, "type": "module", "scripts": { "test": "node test.mjs", "start": "python -m http.server 4173" } }

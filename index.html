@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emre Bardak</title>
+<meta name="claude:search" content="Interactive 3D portfolio of Emre Bardak, a computer engineering student in Istanbul. A silicon wafer in an amber cleanroom is cut into floating chips, and each chip is a project you can play: tower defense, chess with portals, a small CPU you can program, a study-partner card deck, desk booking and pharmacy stock. Visitors can also draw a pixel doodle that prints across the wafer.">
+<meta name="description" content="Emre Bardak, computer engineering student in Istanbul. Processors, toolchains and apps, all playable.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="theme-color" content="#ffb60a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%231e0a3c' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23ffb60a' d='M1 1h3v5H1zM5 1h6v5H5z'/%3E%3Cpath fill='%23ff4d86' d='M1 7h6v4H1z'/%3E%3Cpath fill='%2312c9b6' d='M8 7h3v4H8z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.js" } }</script>
+</head>
+<body>
+<a class="skip" href="#die">Skip to projects</a>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header>
+  <button id="menu-button" popovertarget="menu" aria-label="Open the map of projects">
+    <svg id="map" viewBox="-6.2 -6.2 12.4 12.4" aria-hidden="true"></svg>
+    <span id="count">0 of 6 powered</span>
+  </button>
+  <nav id="menu" popover aria-label="Projects">
+    <ul id="links"></ul>
+    <div class="switches">
+      <button id="motion" type="button">Pause motion</button>
+      <button id="sound" type="button">Turn sound on</button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section id="top" class="hero">
+    <h1 aria-label="Emre Bardak"><span class="row" aria-hidden="true">Emre</span><span class="row" aria-hidden="true">Bardak</span></h1>
+    <div class="stage"></div>
+    <div class="intro">
+      <p>I'm a computer engineering student in Istanbul. I've designed a processor in Verilog, written an assembler in C with a team, and built apps at the other end of the stack.</p>
+      <p>Drag the wafer to spin it. Tap it to send a wave. Scroll to cut it open.</p>
+    </div>
+  </section>
+
+  <section id="die">
+    <div class="pin">
+      <div class="copy">
+        <h2>One die, eight blocks</h2>
+        <p>Every block is something I've built. Six are playable, each a small browser version of the real project. Finish one and it powers up.</p>
+        <p>Scrolling takes you down the stack, from phone screens to logic. Tap a block to fly straight to it.</p>
+      </div>
+      <div class="stage"></div>
+    </div>
+  </section>
+
+  <section id="studydate">
+    <div class="pin">
+      <div class="copy">
+        <h2>StudyDate</h2>
+        <p>A mobile app that matches university students for in-person study sessions. It matches on department and goals, never on looks: photos stay hidden until both people agree to reveal them.</p>
+        <p class="facts">React Native and TypeScript, with Supabase planned for accounts and chat. In progress since 2026. <a href="https://github.com/emrebardak/StudyDate">Code on GitHub</a></p>
+      </div>
+      <div class="stage" data-x></div>
+      <div class="play">
+        <div class="buttons"><button type="button" id="pass">Pass</button><button type="button" id="connect">Connect</button></div>
+        <p class="status" role="status">Drag a card sideways. The students are made up.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="studysync" class="flip">
+    <div class="pin">
+      <div class="copy">
+        <h2>StudySync</h2>
+        <p>A campus assistant for reserving study spaces, tracking the academic calendar and getting study suggestions from AI. I was the backend developer on a team of six.</p>
+        <p class="facts">A Flutter app talks to a Spring Boot server with JWT authentication, which talks to a Python service running Gemini. January to May 2026. <a href="https://github.com/emrebardak/StudentSYNC">Code on GitHub</a></p>
+      </div>
+      <div class="stage" tabindex="0" role="application" aria-label="Eight desks. Arrow keys move, Enter reserves."></div>
+      <div class="play"><p class="status" role="status">Tap a pale desk to reserve it, or a dark one to see what happens.</p></div>
+    </div>
+  </section>
+
+  <section id="hospital">
+    <div class="pin">
+      <div class="copy">
+        <h2>Hospital ERP</h2>
+        <p>In summer 2026 I interned at IQM Teknoloji in Istanbul, building hospital modules on 1C:Enterprise 8.3: appointments, examination records, billing, shift planning and access rules for every role.</p>
+        <p>One of them was pharmacy stock, where the batch that expires first has to leave first.</p>
+      </div>
+      <div class="stage" tabindex="0" role="application" aria-label="Eight medicine batches with days until expiry. Arrow keys move, Enter dispenses."></div>
+      <div class="play"><p class="status" role="status">You're the pharmacist. Tap the batch that should leave first.</p></div>
+    </div>
+  </section>
+
+  <section id="tower" class="flip">
+    <div class="pin">
+      <div class="copy">
+        <h2>Tower Defense</h2>
+        <p>A real-time strategy game in Java, built on an entity and component structure with several tower types, waves of enemies and A* pathfinding.</p>
+        <p class="facts">In this version you can wall enemies in and watch the search run again each time. September 2025 to January 2026. <a href="https://github.com/emrebardak/TowerDefenseGame">Code on GitHub</a></p>
+      </div>
+      <div class="stage" tabindex="0" role="application" aria-label="Tower defense board, nine by seven. Arrow keys move, Enter builds."></div>
+      <div class="play">
+        <fieldset id="kinds"><legend class="hide">Tower type</legend></fieldset>
+        <div class="buttons"><button type="button" id="wave">Start wave</button><output id="purse"></output></div>
+        <p class="status" role="status">Tap a cell to build, then start the wave.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="chess">
+    <div class="pin">
+      <div class="copy">
+        <h2>Portal Chess</h2>
+        <p>A terminal chess game in C++ with every standard rule, including castling, en passant and promotion, and then a few of my own.</p>
+        <p class="facts">Stand a piece on a thick ring and its next move can be through to the matching thin one. The tall LongMan jumps exactly two squares in any direction. <a href="https://github.com/emrebardak/CustomChess">Code on GitHub</a></p>
+      </div>
+      <div class="stage" tabindex="0" role="application" aria-label="Chess board. You play white. Arrow keys move, Enter picks up and puts down."></div>
+      <div class="play">
+        <div class="buttons"><button type="button" id="rematch">New game</button></div>
+        <p class="status" role="status">You play white. Tap a piece to see its moves.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="cpu" class="flip">
+    <div class="pin">
+      <div class="copy">
+        <h2>VSCPU</h2>
+        <p>The bottom of the stack. I designed this very simple CPU in Verilog, checked it by waveform with my own test suite, and synthesized it. Then, in a team of five, I helped write a two-pass assembler, linker and loader in C.</p>
+        <p class="facts">This is a small simulator of the same kind of machine. It has sixteen instructions, and the pillars are its screen memory. <a href="https://www.edaplayground.com/x/mH9R">Verilog on EDA Playground</a></p>
+      </div>
+      <div class="stage"></div>
+      <div class="play">
+        <div class="buttons" id="programs"></div>
+        <label class="hide" for="source">Assembly program</label>
+        <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="9"></textarea>
+        <div class="buttons"><button type="button" id="run">Pause</button><button type="button" id="step">Step</button><output id="regs"></output></div>
+        <p class="status" id="cpu-status" role="status">Edit the program and it assembles as you type.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="pin">
+      <div class="copy">
+        <h2>For my own desk</h2>
+        <dl>
+          <dt><a href="https://github.com/emrebardak/Tonegem">Tonegem</a></dt>
+          <dd>A light Windows music player for Spotify Premium, written in Rust with no browser engine inside.</dd>
+          <dt><a href="https://github.com/emrebardak/GearBattery">GearBattery</a></dt>
+          <dd>A tray app in C# that reads the battery of my mouse, keyboard, headset and controller straight over HID, with no vendor apps running.</dd>
+          <dt><a href="https://github.com/emrebardak/FileConverter">FileConverter</a></dt>
+          <dd>Turns Office files and images into PDFs, with page editing, live preview and AI summaries. Python and Qt.</dd>
+        </dl>
+      </div>
+      <div class="stage"></div>
+    </div>
+  </section>
+
+  <section id="about" class="flip">
+    <div class="pin">
+      <div class="copy">
+        <h2>Who's behind it</h2>
+        <p>I'm in my third year of Computer Engineering at Yeditepe University, on a 50% merit scholarship, with a 3.44 GPA. I graduate in December 2027.</p>
+        <p>I'm looking for internships in software development, digital design or embedded engineering.</p>
+        <dl>
+          <dt>I write</dt><dd>C, C++, Java, Python, TypeScript and Verilog. English at B2, Turkish natively.</dd>
+          <dt>I organize</dt><dd>CSTalk technical seminars with the IEEE Student Branch, since 2023.</dd>
+          <dt>I argue</dt><dd>Four years of competitive debate, and a delegate seat at TALUF in 2025.</dd>
+          <dt>I also hold</dt><dd>The 1C:Enterprise Training Program certificate, September 2026, and a 97.27 diploma from TED Isparta College.</dd>
+        </dl>
+      </div>
+      <div class="stage"></div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="pin">
+      <div class="copy">
+        <h2>Sign the wafer</h2>
+        <p>Chip designers have long hidden small drawings on their silicon. Draw yours and it prints on every die. Then write to me.</p>
+        <p class="mail"><a href="mailto:mrbardak@icloud.com">mrbardak@icloud.com</a> <button type="button" id="copy">Copy</button></p>
+        <p class="facts"><a href="https://github.com/emrebardak">GitHub</a> <a href="https://www.linkedin.com/in/emre-bardak">LinkedIn</a></p>
+      </div>
+      <div class="stage"></div>
+      <div class="play sign">
+        <canvas id="pad" width="16" height="16" tabindex="0" role="application" aria-label="Sixteen by sixteen drawing pad. Arrow keys move, Enter toggles a pixel."></canvas>
+        <div class="buttons"><button type="button" id="clear">Clear</button><button type="button" id="initials">My initials</button></div>
+        <p class="status" role="status">Your drawing stays in this browser.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="labels"></div>
+<noscript><p class="nojs">The 3D parts need JavaScript. Everything about me is still on this page.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+@font-face { font-family: Anybody; src: url(fonts/anybody.woff2) format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap }
+@font-face { font-family: 'Familjen Grotesk'; src: url(fonts/familjen.woff2) format('woff2'); font-weight: 400 700; font-display: swap }
+@font-face { font-family: 'Martian Mono'; src: url(fonts/martian.woff2) format('woff2'); font-weight: 100 800; font-display: swap }
+
+:root {
+  --amber: #ffb60a; --ink: #1e0a3c; --violet: #5b2be0; --pale: #fff0c4; --pink: #ff4d86; --teal: #12c9b6;
+  --gap: clamp(1rem, 3.4vw, 3.25rem);
+  color-scheme: light; accent-color: var(--violet); scrollbar-color: var(--ink) var(--amber);
+}
+* { box-sizing: border-box; min-width: 0 }
+html { -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--amber); color: var(--ink); font-family: 'Familjen Grotesk', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.45; overflow-x: clip; -webkit-tap-highlight-color: transparent }
+::selection { background: var(--ink); color: var(--amber) }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .08em }
+a:hover { text-decoration-thickness: .16em }
+p, dl, h1, h2 { margin: 0 }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip { position: fixed; z-index: 9; top: .5rem; left: .5rem; padding: .75rem 1rem; background: var(--ink); color: var(--pale); translate: 0 -200% }
+.skip:focus { translate: 0 0 }
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: 1; pointer-events: none }
+
+/* Layout: copy and controls on one side, the live chiplet on the other. The .stage box also frames the 3D camera. */
+section { position: relative; min-height: 165svh }
+.pin { position: sticky; top: 0; z-index: 2; min-height: 100svh; padding: var(--gap); padding-top: max(var(--gap), 4.5rem);
+  display: grid; column-gap: var(--gap); row-gap: 1.5rem; grid-template: '. stage' 1fr 'copy stage' auto 'play stage' auto '. stage' 1fr / minmax(0, 5fr) minmax(0, 7fr) }
+.flip .pin { grid-template: 'stage .' 1fr 'stage copy' auto 'stage play' auto 'stage .' 1fr / minmax(0, 7fr) minmax(0, 5fr) }
+.flow { min-height: 0 }
+.flow .pin { position: relative }
+.copy { grid-area: copy; display: grid; gap: 1rem; max-width: 36rem; align-content: start }
+.play { grid-area: play; display: grid; gap: .9rem; max-width: 36rem; align-content: start }
+.stage { grid-area: stage; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab }
+.stage[tabindex] { cursor: pointer }
+section:last-child { min-height: 100svh }
+
+h2 { font: 800 clamp(2.5rem, 1.4rem + 4vw, 5.25rem)/.9 Anybody, sans-serif; letter-spacing: -.02em; text-wrap: balance; padding-bottom: .1em }
+.facts a { font-weight: 600; margin-right: .75rem }
+.status { font-weight: 600; min-height: 2.9em; text-wrap: pretty }
+dl { display: grid; gap: .15rem }
+dt { font: 700 1.25rem/1.2 Anybody, sans-serif; margin-top: .75rem }
+dd { margin: 0 }
+
+.buttons { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center }
+button, #kinds label { font: 600 1rem/1.1 'Familjen Grotesk', sans-serif; min-height: 2.75rem; padding: .6rem 1.1rem; border: 0; color: var(--pale); background: var(--ink); cursor: pointer; border-radius: 2px;
+  background-image: radial-gradient(circle at .5rem .5rem, var(--amber) .11rem, #0000 .13rem) } /* the pin 1 dot */
+button:hover, #kinds label:hover { background-color: var(--violet) }
+button[aria-pressed=true], #kinds label:has(:checked) { background-color: var(--pale); color: var(--ink); background-image: radial-gradient(circle at .5rem .5rem, var(--pink) .15rem, #0000 .17rem) }
+#kinds { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem }
+#kinds label { display: grid; align-content: center }
+#kinds input { position: absolute; opacity: 0; width: 1px; height: 1px }
+#kinds label:has(:focus-visible) { outline: 3px solid var(--violet); outline-offset: 3px }
+output { font-weight: 600; font-variant-numeric: tabular-nums; padding-left: .4rem }
+textarea { width: 100%; height: clamp(8rem, 18svh, 15rem); resize: vertical; padding: .9rem 1rem; border: 0; border-radius: 2px; background: var(--ink); color: var(--pale); caret-color: var(--pink); font: 400 .8125rem/1.65 'Martian Mono', ui-monospace, monospace; tab-size: 8; scrollbar-color: var(--violet) var(--ink) }
+@media (pointer: coarse) { textarea { font-size: 1rem } }
+#regs { font: 500 .8125rem 'Martian Mono', monospace }
+.mail { font: 700 clamp(1.1rem, .8rem + 1.2vw, 1.7rem)/1.2 Anybody, sans-serif; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; overflow-wrap: anywhere }
+.sign { grid-template-columns: auto 1fr; column-gap: 1.25rem }
+#pad { grid-row: span 2; width: min(13rem, 46vw); aspect-ratio: 1; image-rendering: pixelated; background: var(--ink); touch-action: none; cursor: crosshair; border-radius: 2px }
+.sign .status { align-self: end }
+
+/* Hero: the name sits behind the wafer, everything else in front. */
+.hero { min-height: 100svh; display: grid; grid-template-rows: 1fr auto; margin-bottom: 35svh }
+h1 { padding: 3.9rem var(--gap) 0; font: 900 20vh/.8 Anybody, sans-serif; display: grid; grid-template-rows: 1fr 1fr; align-items: center; overflow: clip; contain: size; min-height: 55svh }
+.row { display: flex; white-space: nowrap }
+.row:last-child { position: relative; z-index: 2; pointer-events: none } /* the wafer slides between the two words */
+.row span { display: block; flex: none }
+.hero .stage { grid-area: auto; position: absolute; inset: 2.5rem 0 3.5rem; z-index: 2 }
+.intro { position: relative; z-index: 3; pointer-events: none; display: grid; grid-template-columns: minmax(0, 32rem) minmax(0, 21rem); justify-content: space-between; align-items: end; gap: 1rem var(--gap); padding: 1rem var(--gap) var(--gap); font-weight: 500 }
+
+header { position: fixed; z-index: 5; top: .75rem; right: max(.75rem, calc(var(--gap) - .5rem)) }
+#menu-button { display: flex; align-items: center; gap: .7rem; padding: .45rem .9rem .45rem .5rem; background-image: none }
+#map { width: 2rem; height: 2rem; flex: none }
+#map rect { fill: #6b4b9c; stroke: var(--ink); stroke-width: .5 }
+#map .now { fill: var(--amber) }
+#map .on { fill: var(--teal) }
+#map .on.now { fill: var(--pale) }
+#menu { position: fixed; inset: 4.6rem max(.75rem, calc(var(--gap) - .5rem)) auto auto; margin: 0; border: 0; padding: 1.25rem 1.5rem 1.5rem; background: var(--ink); color: var(--pale); border-radius: 2px; max-height: calc(100dvh - 5.5rem); overflow: auto }
+#menu ul { list-style: none; margin: 0 0 1rem; padding: 0 }
+#menu a { display: block; padding: .3rem 0; font: 700 1.35rem/1.25 Anybody, sans-serif; text-decoration: none }
+#menu a:hover { color: var(--amber) }
+#menu .switches { display: flex; gap: .5rem; flex-wrap: wrap }
+#menu .switches button { background-color: var(--violet) }
+
+#labels { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: clip }
+#labels > * { position: absolute; left: 0; top: 0; padding: .35rem .6rem; background: var(--pale); color: var(--ink); font-weight: 600; font-size: .9375rem; line-height: 1.1; text-decoration: none; white-space: nowrap; border-radius: 2px; opacity: 0; visibility: hidden }
+#labels > a { pointer-events: auto; padding: .55rem .7rem }
+#labels > a:hover { background: var(--ink); color: var(--pale) }
+.flat :is(.stage, .buttons, #kinds, textarea, #pad) { display: none }
+.nojs { position: relative; z-index: 9; padding: var(--gap) }
+
+@media (max-width: 54rem) {
+  .pin, .flip .pin { grid-template: 'copy' auto 'stage' minmax(17rem, 1fr) 'play' auto / minmax(0, 1fr); row-gap: .75rem; align-content: stretch }
+  .copy, .play { max-width: none; gap: .6rem }
+  body { font-size: 1rem; line-height: 1.38 }
+  .hero { margin-bottom: 20svh }
+  #cpu .stage { min-height: 21rem }
+  textarea { height: 15rem }
+  #menu-button { padding: .4rem }
+  #count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  h1 { font-size: 24vh }
+  .intro { grid-template-columns: minmax(0, 1fr); gap: .6rem }
+  #labels > a { padding: .4rem .5rem; font-size: .875rem }
+}
