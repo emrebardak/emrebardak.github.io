@@ -134,7 +134,6 @@ function target() {
   let t = n ? smooth(clamp((y - v.top - v.hold) / gap, 0, 1)) : 0; const out = {}
   if (still.matches) t = Math.round(t) // cut between scenes instead of flying
   for (const k of KEYS) out[k] = v.pose[k] + ((n ?? v).pose[k] - v.pose[k]) * t
-  if (v.chip && n?.chip) out.dist += Math.sin(Math.PI * t) * Math.log(1 + Math.hypot(n.pose.x - v.pose.x, n.pose.z - v.pose.z) / 9) // pull back on long flights so a block is always in view
   if (v.slide && v.pose.chip) out.oy -= held * (1 - t)
   const was = active; active = t > .5 ? i + 1 : i
   if (was !== active) { FLOOR.forEach(([id]) => $('#m-' + id).classList.toggle('now', VIEWS[active].chip === id || VIEWS[active].also === id)); wafer.want = 0; for (const c of Object.values(chips)) c.leave() }
@@ -243,20 +242,29 @@ const tags = [
 $('#labels').append(...tags.map(t => t.el))
 
 /* ---------- frame ---------- */
-const intro = $('.intro'), cur = {}, clock = { last: 0, t: 0 }; let boot = 0, slow = 0
+const intro = $('.intro'), cur = {}, clock = { last: 0, t: 0 }; let boot = 0, slow = 0, pull = 0
+// On a fast scroll the camera trails behind, somewhere between several blocks. Pull back by how far apart those blocks are, so one is always in view.
+const stops = VIEWS.filter(v => v.chip)
+function apart() { // average distance between two blocks, each counted by how much focus it has: 0 at rest
+  let d = 0
+  for (const a of stops) for (const b of stops) d += cur['f_' + a.chip] * cur['f_' + b.chip] * Math.hypot(a.pose.x - b.pose.x, a.pose.z - b.pose.z)
+  return d
+}
 function place(dt, real) { // games step in small safe slices, the camera follows real time so slow devices still settle
   const to = target(), fast = boot < 1.6 ? 2.2 : 7
   for (const k of KEYS) cur[k] = still.matches || !motion && boot > 1.6 ? to[k] : ease(cur[k], to[k], real, fast)
   U.uTilt.value.x = ease(U.uTilt.value.x, mouse.x, dt, 4); U.uTilt.value.y = ease(U.uTilt.value.y, mouse.y, dt, 4)
-  const dist = Math.exp(cur.dist), az = cur.az + (motion ? U.uTilt.value.x * .07 : 0), el = cur.el + (motion ? U.uTilt.value.y * .03 : 0)
+  pull = Math.log(1 + apart() / 4.5)
+  const dist = Math.exp(cur.dist + pull), az = cur.az + (motion ? U.uTilt.value.x * .07 : 0), el = cur.el + (motion ? U.uTilt.value.y * .03 : 0)
   camera.position.set(cur.x + dist * Math.cos(el) * Math.sin(az), dist * Math.sin(el), cur.z + dist * Math.cos(el) * Math.cos(az)); camera.lookAt(cur.x, 0, cur.z)
   camera.near = Math.max(.5, dist * .06); camera.far = dist * 8; camera.setViewOffset(W, H, -cur.ox, -cur.oy, W, H)
   U.uFog.value.set(dist + Math.max(5, dist * .3), dist + Math.max(17, dist * 1.4) + (1 - cur.dice) * 500)
   spin += speed * dt; speed = ease(speed, motion ? .05 : 0, dt, 1.4); if (cur.spin < .01 || cur.spin > .99) spin = Math.atan2(Math.sin(spin), Math.cos(spin)); root.rotation.y = spin * cur.spin
   wafer.update(dt, cur.dice, cur.ink)
+  const lead = Math.max(.05, ...FLOOR.map(([id]) => cur['f_' + id])) // the block in focus stays up, however briefly it has the focus
   for (const c of Object.values(chips)) {
     const f = cur['f_' + c.id], bob = motion ? Math.sin(clock.t * .8 + c.home.x) * .07 * (1 - cur.spin) : 0
-    c.group.position.set(c.home.x * (1 + cur.spread), bob - (1 - f) * cur.sink * 15, c.home.y * (1 + cur.spread))
+    c.group.position.set(c.home.x * (1 + cur.spread), bob - (1 - Math.min(1, f / lead)) * cur.sink * 15, c.home.y * (1 + cur.spread))
     c.group.visible = c.group.position.y > -14.5
     if (c.group.visible) c.update(dt, clock.t, f > .8)
   }
@@ -264,7 +272,7 @@ function place(dt, real) { // games step in small safe slices, the camera follow
 const v3 = new T.Vector3()
 function placeTags() {
   for (const t of tags) {
-    const near = active === t.view && Math.abs(cur.spread - VIEWS[t.view].spread) < .12 && Math.abs(cur.dist - VIEWS[t.view].pose.dist) < .12
+    const near = active === t.view && Math.abs(cur.spread - VIEWS[t.view].spread) < .12 && Math.abs(cur.dist + pull - VIEWS[t.view].pose.dist) < .12
     if (near !== t.on) { t.on = near; t.el.style.visibility = near ? 'visible' : 'hidden'; t.el.style.opacity = near ? 1 : 0 }
     if (!near) continue
     v3.copy(t.at).applyMatrix4(t.chip.group.matrixWorld).project(camera)
