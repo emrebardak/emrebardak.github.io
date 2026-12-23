@@ -1,4 +1,4 @@
-import * as T from 'three'
+import * as T from '../vendor/three.js'
 import { BOX, C, LIGHTING, U, filmMaterial, ease } from './film.js'
 
 export const DIE = [15, 12], R = 126 // die width and depth, wafer radius

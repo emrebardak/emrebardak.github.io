@@ -9,7 +9,7 @@
 }
 * { box-sizing: border-box; min-width: 0 }
 html { -webkit-text-size-adjust: 100% }
-body { margin: 0; background: var(--amber); color: var(--ink); font-family: 'Familjen Grotesk', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.45; overflow-x: clip; -webkit-tap-highlight-color: transparent }
+body { margin: 0; background: var(--amber); color: var(--ink); font-family: 'Familjen Grotesk', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.45; overflow-x: hidden; overflow-x: clip; -webkit-tap-highlight-color: transparent }
 ::selection { background: var(--ink); color: var(--amber) }
 a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .08em }
 a:hover { text-decoration-thickness: .16em }
@@ -62,7 +62,7 @@ a[href^="tel:"] { white-space: nowrap }
 
 /* Hero: the name sits behind the wafer, everything else in front. */
 .hero { min-height: 100svh; display: grid; grid-template-rows: 1fr auto; margin-bottom: 35svh }
-h1 { padding: 3.9rem var(--gap) 0; font: 900 20vh/.8 Anybody, sans-serif; display: grid; grid-template-rows: 1fr 1fr; align-items: center; overflow: clip; contain: size; min-height: 55svh }
+h1 { padding: 3.9rem var(--gap) 0; font: 900 20vh/.8 Anybody, sans-serif; display: grid; grid-template-rows: 1fr 1fr; align-items: center; overflow: hidden; overflow: clip; contain: size; min-height: 55svh }
 .row { display: flex; white-space: nowrap }
 .row:last-child { position: relative; z-index: 2; pointer-events: none } /* the wafer slides between the two words */
 .row span { display: block; flex: none }
@@ -77,13 +77,14 @@ header { position: fixed; z-index: 5; top: .75rem; right: max(.75rem, calc(var(-
 #map .on { fill: var(--teal) }
 #map .on.now { fill: var(--pale) }
 #menu { position: fixed; inset: 4.6rem max(.75rem, calc(var(--gap) - .5rem)) auto auto; margin: 0; border: 0; padding: 1.25rem 1.5rem 1.5rem; background: var(--ink); color: var(--pale); border-radius: 2px; max-height: calc(100dvh - 5.5rem); overflow: auto }
+@supports not selector(:popover-open) { #menu:not(.open) { display: none } }
 #menu ul { list-style: none; margin: 0 0 1rem; padding: 0 }
 #menu a { display: block; padding: .3rem 0; font: 700 1.35rem/1.25 Anybody, sans-serif; text-decoration: none }
 #menu a:hover { color: var(--amber) }
 #menu .switches { display: flex; gap: .5rem; flex-wrap: wrap }
 #menu .switches button { background-color: var(--violet) }
 
-#labels { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: clip }
+#labels { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; overflow: clip }
 #labels > * { position: absolute; left: 0; top: 0; padding: .35rem .6rem; background: var(--pale); color: var(--ink); font-weight: 600; font-size: .9375rem; line-height: 1.1; text-decoration: none; white-space: nowrap; border-radius: 2px; opacity: 0; visibility: hidden }
 #labels > a { pointer-events: auto; padding: .55rem .7rem }
 #labels > a:hover { background: var(--ink); color: var(--pale) }

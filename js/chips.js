@@ -1,4 +1,4 @@
-import * as T from 'three'
+import * as T from '../vendor/three.js'
 import { BOX, Boxes, C, ease, rand, sign, solid } from './film.js'
 
 const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k)

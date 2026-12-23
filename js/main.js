@@ -1,4 +1,4 @@
-import * as T from 'three'
+import * as T from '../vendor/three.js'
 import { C, U, ease } from './film.js'
 import { FLOOR, R, Wafer } from './wafer.js'
 import { Chain, Erp, Study, Sync } from './chips.js'
@@ -212,7 +212,13 @@ on('#step', () => { cpu.step(); cpu.power() })
 
 on('#motion', e => { motion = !motion; e.target.textContent = motion ? 'Pause motion' : 'Resume motion' }); $('#motion').textContent = motion ? 'Pause motion' : 'Resume motion'
 on('#sound', e => { soundOn = !soundOn; try { audio ??= new AudioContext(); audio.resume() } catch { soundOn = false } e.target.textContent = soundOn ? 'Turn sound off' : 'Turn sound on'; sfx('win') })
-$('#menu').addEventListener('click', e => { if (e.target.closest('a')) $('#menu').hidePopover() })
+const menu = $('#menu')
+if (menu.showPopover) menu.addEventListener('click', e => { if (e.target.closest('a')) menu.hidePopover() })
+else { // Safari before 17 has no popover: same behaviour by hand
+  const show = open => { menu.classList.toggle('open', open); $('#menu-button').setAttribute('aria-expanded', open) }; show(false)
+  document.addEventListener('click', e => { if (e.target.closest('#menu-button')) show(!menu.classList.contains('open')); else if (!menu.contains(e.target) || e.target.closest('a')) show(false) })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') show(false) })
+}
 on('#copy', async e => { let ok = true; try { await navigator.clipboard.writeText('mrbardak@icloud.com') } catch { ok = false; getSelection().selectAllChildren($('.mail a')) } e.target.textContent = ok ? 'Copied' : 'Selected' ; setTimeout(() => { e.target.textContent = 'Copy' }, 1600) })
 
 /* ---------- doodle pad ---------- */

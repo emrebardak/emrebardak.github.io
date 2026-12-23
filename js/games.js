@@ -1,4 +1,4 @@
-import * as T from 'three'
+import * as T from '../vendor/three.js'
 import { BOX, Boxes, C, ease, solid } from './film.js'
 import { Chip } from './chips.js'
 import { Defense, GOAL, H, ROCKS, START, TOWERS, W, WAVES } from './defense.js'

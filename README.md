@@ -1,6 +1,6 @@
 # emrebardak.github.io
 
-A playable portfolio. Plain HTML, CSS and JavaScript modules with Three.js. There is no build step for the site itself.
+A playable portfolio. Plain HTML, CSS and JavaScript modules with Three.js. There is no build step for the site itself. It runs in Safari 15.4 and newer, so keep it free of import maps and `static {}` blocks.
 
 - Run it: `npm start`, then open http://localhost:4173
 - Check the game logic: `npm test`
@@ -22,7 +22,7 @@ A playable portfolio. Plain HTML, CSS and JavaScript modules with Three.js. Ther
 npm install --no-save three@0.188.0 rolldown
 names=$(cat js/*.js | grep -oE '\bT\.[A-Z][A-Za-z0-9]+' | sort -u | sed 's/T\.//' | paste -sd, -)
 echo "export { $names } from 'three'" > vendor-entry.js
-npx rolldown vendor-entry.js --format esm --minify --file vendor/three.js && rm vendor-entry.js
+npx rolldown vendor-entry.js --format esm --minify --transform.target safari15 --file vendor/three.js && rm vendor-entry.js
 ```
 
  Fonts: Anybody, Familjen Grotesk and Martian Mono, all under the SIL Open Font License.

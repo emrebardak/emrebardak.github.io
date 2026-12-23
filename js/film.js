@@ -1,6 +1,6 @@
 // One material for everything: a dark base under a thin oxide film, lit by an amber room with strip lights.
 // Film colour comes from interference, so it shifts with view angle exactly like a real wafer.
-import * as T from 'three'
+import * as T from '../vendor/three.js'
 T.ColorManagement.enabled = false // colours are authored and blended in sRGB
 
 export const C = { amber: 0xffb60a, ink: 0x1e0a3c, deep: 0x2c1058, violet: 0x5b2be0, teal: 0x12c9b6, pink: 0xff4d86, pale: 0xfff0c4, copper: 0xff8a3c }
