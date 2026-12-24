@@ -1,21 +1,21 @@
 import * as T from '../vendor/three.js'
 import { BOX, C, LIGHTING, U, filmMaterial, ease } from './film.js'
 
-export const DIE = [15, 12], R = 126 // die width and depth, wafer radius
+export const DIE = [15, 14], R = 126 // die width and depth, wafer radius
 const PITCH = DIE.map(n => n + .6)
 export const FLOOR = [ // the die floorplan, in die units, centred on zero: x, z, w, d
-  ['study', -7.5, -6, 3, 5], ['tower', -4.5, -6, 6, 5], ['photo', 1.5, -6, 6, 5], ['cpu', -7.5, -1, 5, 5], ['chain', -7.5, 4, 5, 2],
-  ['chess', -2.5, -1, 4, 4], ['sync', -2.5, 3, 4, 3], ['erp', 1.5, -1, 3, 7], ['tonegem', 4.5, -1, 3, 4.5], ['gear', 4.5, 3.5, 3, 2.5],
+  ['study', -7.5, -7, 3, 5], ['tower', -4.5, -7, 6, 5], ['photo', 1.5, -7, 6, 5], ['cpu', -7.5, -2, 5, 5], ['chain', -2.5, 5, 10, 2],
+  ['chess', -2.5, -2, 4, 4], ['sync', -2.5, 2, 4, 3], ['erp', 1.5, -2, 3, 7], ['tonegem', 4.5, -2, 3, 4.5], ['gear', 4.5, 2.5, 3, 2.5], ['snow', -7.5, 3, 5, 4],
 ]
 
 function floorTexture() { // r: grating angle, g: line work, b: block edge
-  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 512
-  const g = cv.getContext('2d'), k = 512 / DIE[1]
-  g.fillStyle = 'rgb(0,60,255)'; g.fillRect(0, 0, 640, 512)
+  const cv = document.createElement('canvas'); const k = 40; cv.width = DIE[0] * k; cv.height = DIE[1] * k
+  const g = cv.getContext('2d')
+  g.fillStyle = 'rgb(0,60,255)'; g.fillRect(0, 0, cv.width, cv.height)
   FLOOR.forEach(([, x, z, w, d], i) => {
-    const px = (x + DIE[0] / 2) * k + 3, pz = (z + 6) * k + 3, pw = w * k - 6, pd = d * k - 6, a = (i * 53 + 20) % 256
+    const px = (x + DIE[0] / 2) * k + 3, pz = (z + DIE[1] / 2) * k + 3, pw = w * k - 6, pd = d * k - 6, a = (i * 53 + 20) % 256
     g.fillStyle = `rgb(${a},120,0)`; g.fillRect(px, pz, pw, pd)
-    const step = [10, 22, 7, 8, 12, 28, 18, 14, 20, 16][i]
+    const step = [10, 22, 7, 8, 12, 28, 18, 14, 20, 16, 11][i]
     for (let X = 4; X < pw - 4; X += step) for (let Z = 4; Z < pd - 4; Z += step) {
       g.fillStyle = `rgb(${(a + ((X * 7 + Z * 13) % 40)) % 256},${150 + (X * Z) % 105},0)`
       g.fillRect(px + X, pz + Z, step * .7, step * (((X + Z) / step | 0) % 3 ? .7 : .35))
@@ -91,7 +91,7 @@ export class Wafer {
           c += e*pow(1.-nv,4.)*.5;
           c = mix(c, vec3(.075,.02,.17), f.b*.85);
           if(uInk>.001){
-            vec2 cell = (vL-.5)*vec2(22.5,18.)+8.; float on = 0.;
+            vec2 cell = (vL-.5)*vec2(${(DIE[0] * 1.5).toFixed(1)},${(DIE[1] * 1.5).toFixed(1)})+8.; float on = 0.;
             if(all(greaterThan(cell,vec2(0.)))&&all(lessThan(cell,vec2(16.)))) on = texture2D(uDoodle, cell/16.).r;
             c = mix(c, mix(c*.42+vec3(.03,0.,.08), vec3(1.,.93,.70)+rainbow*.12, on), uInk);
           }

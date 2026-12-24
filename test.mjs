@@ -4,6 +4,7 @@ import { assemble, VSCPU, PROGRAMS, SCREEN } from './js/vscpu.js'
 import { astar } from './js/path.js'
 import { Defense } from './js/defense.js'
 import { Charge } from './js/charge.js'
+import { Yard } from './js/snow.js'
 import * as chess from './js/chess.js'
 
 const run = (src, until) => { const p = assemble(src); assert(!p.error, p.error); const c = new VSCPU(p); while (!c.halted && c.count < 1e5 && c.pc !== p.symbols[until]) c.step(); return { ...c, sym: p.symbols } }
@@ -55,5 +56,13 @@ const screen = c => Array.from(c.mem.slice(SCREEN, SCREEN + 256))
   const smart = play(g => g.level.indexOf(Math.min(...g.level))), lazy = play(() => 0)
   console.log('charge:', smart.state, 'lowest', Math.round(Math.min(...smart.level)) + '%, never switching dies at', Math.round(lazy.time) + 's')
   assert.equal(smart.state, 'won'); assert.equal(lazy.state, 'lost')
+}
+{
+  const roll = pts => { const y = new Yard(); let t = 0; for (const p of pts) { y.aim(...p); for (let n = 0; y.built < 3 && y.to && n < 600; n++) { y.step(1 / 60); t += 1 / 60; if (!y.to && y.built < 3 && Math.hypot(p[0] - y.x, p[1] - y.z) > .3) y.aim(...p) } } return { y, t } }
+  const lanes = []; for (let z = 1.6, s = 1; z > 0; z -= .4, s = -s) lanes.push([2.1 * s, z], [-2.1 * s, z])
+  const { y, t } = roll([...lanes, [0, -.4], [0, -1.6], [.4, -1.6], [.4, 0]])
+  console.log('snow: built', y.built, 'of 3 in', Math.round(t) + 's'); assert.equal(y.built, 3)
+  const lost = new Yard(); for (let k = 0; k < 400; k++) { lost.built = k % 3; lost.r = .13 + k % 7 * .05; lost.aim(Math.random() * 4.4 - 2.2, Math.random() * 3.4 - 1.7); let n = 0; while (lost.to && lost.built < 3 && n++ < 900) lost.step(1 / 60); assert(n < 900, 'stuck at ' + [lost.x, lost.z, lost.to]) }
+  const lazy = roll(Array.from({ length: 30 }, (_, i) => [i % 2 ? 1 : -1, .9])).y; assert(lazy.built < 2) // the same track runs out of snow
 }
 console.log('all checks pass')

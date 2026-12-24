@@ -42,10 +42,11 @@ dt { font: 700 1.25rem/1.2 Anybody, sans-serif; margin-top: .75rem }
 dd { margin: 0 }
 
 .buttons { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center }
-button, #kinds label { font: 600 1rem/1.1 'Familjen Grotesk', sans-serif; min-height: 2.75rem; padding: .6rem 1.1rem; border: 0; color: var(--pale); background: var(--ink); cursor: pointer; border-radius: 2px;
+button, .go, #kinds label { font: 600 1rem/1.1 'Familjen Grotesk', sans-serif; min-height: 2.75rem; padding: .6rem 1.1rem; border: 0; color: var(--pale); background: var(--ink); cursor: pointer; border-radius: 2px;
   background-image: radial-gradient(circle at .5rem .5rem, var(--amber) .11rem, #0000 .13rem) } /* the pin 1 dot */
-button:hover, #kinds label:hover { background-color: var(--violet) }
+button:hover, .go:hover, #kinds label:hover { background-color: var(--violet) }
 button[aria-pressed=true], #kinds label:has(:checked) { background-color: var(--pale); color: var(--ink); background-image: radial-gradient(circle at .5rem .5rem, var(--pink) .15rem, #0000 .17rem) }
+.go { display: inline-grid; align-content: center; text-decoration: none }
 #kinds { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem }
 #kinds label { display: grid; align-content: center }
 #kinds input { position: absolute; opacity: 0; width: 1px; height: 1px }

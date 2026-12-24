@@ -3,6 +3,7 @@ import { BOX, Boxes, C, ease, solid } from './film.js'
 import { Chip } from './chips.js'
 import { Defense, GOAL, H, ROCKS, START, TOWERS, W, WAVES } from './defense.js'
 import * as chess from './chess.js'
+import { CELL, COLS, MAN, PARTS, ROWS, TREE, Yard, place } from './snow.js'
 import { PROGRAMS, SCREEN, VSCPU, assemble } from './vscpu.js'
 
 const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k)
@@ -156,6 +157,58 @@ export class Chess extends Chip {
       else { m.position.set(m.from[0] + (x - m.from[0]) * k, .08 + Math.sin(k * Math.PI) * .35 + (m.to === this.pick ? .1 : 0), m.from[1] + (z - m.from[1]) * k); if (m.path === 1) { m.portal = false; m.scale.setScalar(1.12) } }
     }
     for (const r of this.rings) { const ready = !this.game.rest[0][r.portal]; r.position.y = .09 + (ready ? .02 + .02 * Math.sin(t * 3 + r.portal) : 0); r.material.uniforms.uGlow.value = ready ? .9 : .15 }
+  }
+}
+
+const facets = new T.SphereGeometry(1, 11, 8).toNonIndexed(); facets.computeVertexNormals() // flat sides, so you can see the ball roll
+const SNOW = { color: 0xf4f7ff, film: .05, edge: 0, glow: .45 }, LIGHTS = [C.amber, C.pink, C.teal, C.pale]
+export class Snow extends Chip {
+  constructor() {
+    super(5, 4, 270)
+    this.yard = new Yard(); this.brush = true; this.over = null
+    this.field = new Boxes(COLS * ROWS, { film: .04, edge: 0 }); this.flakes = new Boxes(46, { film: 0, edge: 0 }); this.lamps = new Boxes(54, { film: 0, edge: 0 })
+    this.bump = Array.from({ length: COLS * ROWS }, (_, i) => { const [x, z] = place(i); return .035 * Math.sin(x * 2.1 + z) + .03 * Math.cos(z * 2.7 - x) })
+    this.ball = solid(facets, SNOW); this.ring = solid(new T.TorusGeometry(.15, .022, 8, 32).rotateX(Math.PI / 2), { color: C.pink, edge: 0, film: 0, glow: 1 })
+    const tree = new T.Group(), add = (to, geo, color, x, y, z, sx = 1, sy = 1, sz = 1, glow = .2) => { const m = solid(geo, { color, film: .08, edge: 0, glow }); m.position.set(x, y, z); m.scale.set(sx, sy, sz); to.add(m); return m }
+    add(tree, BOX, 0x6b3a22, 0, 0, 0, .2, .4, .2)
+    for (let k = 0; k < 5; k++) { const r = .78 - k * .14; add(tree, new T.CylinderGeometry(r * .32, r, .56, 11), k % 2 ? 0x1f8a55 : 0x17734a, 0, .52 + k * .36, 0, 1, 1, 1, .35).rotation.y = k; add(tree, new T.CylinderGeometry(r * .3, r * .62, .2, 11), 0xf4f7ff, 0, .74 + k * .36, 0, 1, 1, 1, .45).rotation.y = k }
+    const star = new T.Shape(Array.from({ length: 10 }, (_, i) => new T.Vector2(Math.sin(i * Math.PI / 5), Math.cos(i * Math.PI / 5)).multiplyScalar(i % 2 ? .1 : .24)))
+    add(tree, new T.ExtrudeGeometry(star, { depth: .06, bevelEnabled: false }), 0xfffbe0, 0, 2.42, -.03, 1, 1, 1, 1).rotation.y = .38
+    tree.position.set(TREE.x, .1, TREE.z)
+    for (let i = 0; i < 54; i++) { const k = i / 54, a = i * 2.4, r = .8 * (1 - k) + .07; this.lamps.put(i, TREE.x + Math.cos(a) * r, .42 + k * 1.72, TREE.z + Math.sin(a) * r, .065, .065, .065) }
+    this.man = new T.Group(); this.man.position.set(MAN.x, .16, MAN.z); let y = 0
+    this.parts = PARTS.map(({ r }, i) => {
+      const g = new T.Group(); y += r * .86; g.rest = y; y += r * .74; g.r = r; add(g, facets, SNOW.color, 0, 0, 0, r, r, r, .45)
+      if (i === 1) for (const s of [-1, 1]) add(g, BOX, 0x6b3a22, s * .44, .02, 0, .36, .04, .04).rotation.z = s * .45
+      if (i < 2) for (let b = 0; b < 2; b++) add(g, BOX, C.ink, 0, r * (.05 + b * .34), r * (.97 - b * .1), .06, .06, .05)
+      if (i === 2) { add(g, new T.CylinderGeometry(.205, .22, .09, 18), 0xe0364a, 0, -.2, 0, 1, 1, 1, .5); add(g, new T.CylinderGeometry(0, .045, .24, 8).rotateX(Math.PI / 2), 0xff8a2a, 0, 0, .33, 1, 1, 1, .6); for (const s of [-1, 1]) add(g, BOX, C.ink, s * .085, .06, .21, .05, .05, .05); add(g, new T.CylinderGeometry(.25, .25, .03, 20), C.ink, 0, .19, 0); add(g, new T.CylinderGeometry(.16, .17, .24, 20), C.ink, 0, .32, 0) }
+      g.visible = false; g.t = 1; this.man.add(g); return g
+    })
+    this.group.add(this.field, this.flakes, this.lamps, this.ball, this.ring, tree, this.man)
+    this.grid = { cols: 9, rows: 7, at: (c, r) => [(c - 4) * .52, (r - 3) * .55] }; this.spin = new T.Quaternion(); this.axis = new T.Vector3()
+  }
+  hover(x, z) { this.over = [x, z] } leave() { this.over = null }
+  reset() { this.yard.reset(); this.parts.forEach(p => { p.visible = false }); this.say('Fresh snow. Roll a big ball for the body first.') }
+  expose(x, z) { if (this.yard.built < 3) this.yard.aim(x, z) }
+  tap(x, z) { if (this.yard.built > 2) this.reset(); this.yard.aim(x, z); this.sfx('tick') }
+  update(dt, t, live) {
+    const Y = this.yard, x0 = Y.x, z0 = Y.z, part = this.parts[Y.built], r0 = Y.r
+    if (live && Y.step(dt)) {
+      part.visible = true; part.t = 0; part.from = [x0 - MAN.x, r0, z0 - MAN.z]
+      if (Y.built < 3) { this.sfx('tick'); this.say(Y.built === 1 ? "That's the body. Now roll a smaller one for the middle." : 'Now the head. White snow sticks best, your old tracks are empty.') }
+      else { this.sfx('win'); this.power(); this.say("Your snowman is finished. In the real game you can decorate it and hang a card on the tree.") }
+    } else if (live && Y.r > r0) this.say(`Rolling the ${PARTS[Y.built].name}, ${Math.floor(Y.size * 10) * 10}%.`)
+    for (let i = 0; i < COLS * ROWS; i++) {
+      const [x, z] = place(i), s = Y.snow[i]
+      this.field.put(i, x, 0, z, CELL, .05 + s * (.2 + this.bump[i]), CELL); this.field.paint(i, (this.tone ??= new T.Color()).set(0x9db9ee).lerp(this.white ??= new T.Color(0xf7f9ff), s), .62)
+    }
+    const dx = Y.x - x0, dz = Y.z - z0, d = Math.hypot(dx, dz)
+    if (d > 1e-5 && d < .5) this.ball.quaternion.premultiply(this.spin.setFromAxisAngle(this.axis.set(dz / d, 0, -dx / d), d / Y.r))
+    this.ball.visible = Y.built < 3; this.ball.scale.setScalar(Y.r); this.ball.position.set(Y.x, .14 + Y.r * .9, Y.z)
+    const at = Y.to ?? this.over ?? [Y.x, Y.z]; this.ring.scale.setScalar(Y.to || this.over ? 1 : 1.6 + .25 * Math.sin(t * 4)); this.ring.visible = Y.built < 3 && Math.abs(at[0]) < 2.4 && Math.abs(at[1]) < 1.9; this.ring.position.set(at[0], .33, at[1])
+    for (const p of this.parts) if (p.visible) { p.t = Math.min(1, p.t + dt * 1.8); const k = p.t * p.t * (3 - 2 * p.t), f = p.from; p.position.set(f[0] * (1 - k), f[1] + (p.rest - f[1]) * k + Math.sin(k * Math.PI) * .9, f[2] * (1 - k)); p.rotation.y = .25 + (1 - k) * 5 }
+    for (let i = 0; i < 54; i++) this.lamps.paint(i, LIGHTS[i % 4], .55 + .45 * Math.sin(t * 2.2 + i * 1.7))
+    for (let i = 0; i < 46; i++) { const u = (i * .618 + t * (.09 + i % 5 * .012)) % 1; this.flakes.put(i, (i * .377 % 1 - .5) * 4.6 + Math.sin(t + i) * .1, .25 + (1 - u) * 2.7, (i * .731 % 1 - .5) * 3.6, .045, .045, .045, t + i); this.flakes.paint(i, 0xffffff, 1) }
   }
 }
 

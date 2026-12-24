@@ -5,7 +5,7 @@ import { Chain, Erp, Study, Sync } from './chips.js'
 import { Gear, Photo, Tonegem } from './desk.js'
 import { GOAL_SECONDS } from './charge.js'
 import { PHOTOS } from './photos.js'
-import { Chess, Cpu, Tower } from './games.js'
+import { Chess, Cpu, Snow, Tower } from './games.js'
 import { TOWERS, WAVES } from './defense.js'
 import { PROGRAMS } from './vscpu.js'
 
@@ -55,14 +55,15 @@ function sfx(name) {
 }
 
 /* ---------- sections, in scroll order ---------- */
-const NAME = { study: 'StudyDate', sync: 'StudySync', erp: 'Hospital ERP', tower: 'Tower Defense', chess: 'Portal Chess', cpu: 'VSCPU', chain: 'Assembler', tonegem: 'Tonegem', gear: 'GearBattery', photo: 'Photography' }
-const LINK = { study: 'studydate', sync: 'studysync', erp: 'hospital', tower: 'tower', chess: 'chess', cpu: 'cpu', chain: 'cpu', tonegem: 'tonegem', gear: 'gearbattery', photo: 'photography' }
-const PLAY = ['study', 'sync', 'erp', 'tower', 'chess', 'tonegem', 'gear', 'cpu', 'photo']
+const NAME = { snow: 'Snowyard', study: 'StudyDate', sync: 'StudySync', erp: 'Hospital ERP', tower: 'Tower Defense', chess: 'Portal Chess', cpu: 'VSCPU', chain: 'Assembler', tonegem: 'Tonegem', gear: 'GearBattery', photo: 'Photography' }
+const LINK = { snow: 'snowyard', study: 'studydate', sync: 'studysync', erp: 'hospital', tower: 'tower', chess: 'chess', cpu: 'cpu', chain: 'cpu', tonegem: 'tonegem', gear: 'gearbattery', photo: 'photography' }
+const PLAY = ['snow', 'study', 'sync', 'erp', 'tower', 'chess', 'tonegem', 'gear', 'cpu', 'photo']
 const rad = d => d * Math.PI / 180
 // w and h: how much of the world has to fit in the stage. az and el: camera direction. spread: gap between chiplets.
 const VIEWS = [
   { id: 'top', w: 408, h: 190, az: -18, el: 35, dice: 0, spin: 1, spread: 0, tall: { w: 292, h: 200, el: rad(41) } },
-  { id: 'die', w: 20.5, h: 15, az: 26, el: 52, dice: 1, spread: .28 },
+  { id: 'die', w: 23.5, h: 17.5, az: 26, el: 52, dice: 1, spread: .28 },
+  { id: 'snowyard', chip: 'snow', w: 5.7, h: 5.6, az: 22, el: 42 },
   { id: 'studydate', chip: 'study', w: 5, h: 5.6, az: -20, el: 58 },
   { id: 'studysync', chip: 'sync', w: 5, h: 4.4, az: 22, el: 42 },
   { id: 'hospital', chip: 'erp', w: 5.4, h: 7.6, az: -28, el: 52 },
@@ -70,9 +71,9 @@ const VIEWS = [
   { id: 'chess', chip: 'chess', w: 4.7, h: 4.6, az: -12, el: 53 },
   { id: 'tonegem', chip: 'tonegem', w: 4.3, h: 5, az: 24, el: 50 },
   { id: 'gearbattery', chip: 'gear', w: 3.8, h: 3.7, az: -20, el: 42 },
-  { id: 'cpu', chip: 'cpu', also: 'chain', w: 6.4, h: 7.2, az: 28, el: 46, tall: { also: '', w: 6, h: 5.1 } },
+  { id: 'cpu', chip: 'cpu', w: 6.5, h: 5.6, az: 28, el: 46 },
   { id: 'photography', chip: 'photo', w: 6.7, h: 5.3, az: -14, el: 60 },
-  { id: 'about', w: 20.5, h: 15, az: 42, el: 30, dice: 1, spread: .02 },
+  { id: 'about', w: 20.5, h: 17.5, az: 42, el: 30, dice: 1, spread: .02 },
   { id: 'contact', w: 268, h: 262, az: 0, el: 66, dice: 0, spin: .15, ink: 1, spread: 0 },
 ].map(v => ({ spread: 1.4, dice: 1, spin: 0, ink: 0, sink: v.chip ? 1 : 0, ...v, el: rad(v.el), az: rad(v.az), section: document.getElementById(v.id) }))
 const KEYS = ['x', 'z', 'az', 'el', 'dist', 'ox', 'oy', 'spread', 'dice', 'spin', 'ink', 'sink', ...FLOOR.map(f => 'f_' + f[0])]
@@ -86,7 +87,7 @@ try { gl = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPref
 
 const scene = new T.Scene(), root = new T.Group(), camera = new T.PerspectiveCamera(26, 1, 1, 1000); scene.add(root)
 const wafer = new Wafer(); root.add(wafer.group)
-const chips = { study: new Study(), tower: new Tower(), tonegem: new Tonegem(), gear: new Gear(), photo: new Photo(), cpu: new Cpu(), chain: new Chain(), chess: new Chess(), sync: new Sync(), erp: new Erp() }
+const chips = { snow: new Snow(), study: new Study(), tower: new Tower(), tonegem: new Tonegem(), gear: new Gear(), photo: new Photo(), cpu: new Cpu(), chain: new Chain(), chess: new Chess(), sync: new Sync(), erp: new Erp() }
 for (const [id, x, z, w, d] of FLOOR) { const c = chips[id]; c.id = id; c.home = new T.Vector2(x + w / 2, z + d / 2); c.tilt = new T.Vector2(); root.add(c.group) }
 
 /* ---------- powering blocks ---------- */
@@ -117,9 +118,8 @@ function layout() {
     v.top = v.section.offsetTop; v.hold = Math.max(0, v.section.offsetHeight - (pin === v.section ? pin.offsetHeight : VH)); v.slide = v.section.classList.contains('flow') || pin === v.section
     const fit = { ...v, ...(narrow.matches && v.tall) }, ppu = Math.min(s.width / fit.w, s.height / fit.h)
     const pos = c ? { x: c.home.x * (1 + v.spread), z: c.home.y * (1 + v.spread) } : { x: 0, z: 0 }
-    if (fit.also) pos.z += 1.3
     v.pose = { ...fit, ...pos, dist: Math.log(H / (2 * Math.tan(rad(13)) * ppu)), ox: s.left - p.left + s.width / 2 - W / 2, oy: s.top - p.top + s.height / 2 - H / 2 }
-    for (const [id] of FLOOR) v.pose['f_' + id] = id === v.chip || id === fit.also ? 1 : 0
+    for (const [id] of FLOOR) v.pose['f_' + id] = id === v.chip ? 1 : 0
   }
   const size = [W, H, Math.min(devicePixelRatio, quality)].join()
   if (gl && size !== sized3d) { sized3d = size; gl.setPixelRatio(Math.min(devicePixelRatio, quality)); gl.setSize(W, H, false) } // resizing wipes the canvas, so only when needed
@@ -136,7 +136,7 @@ function target() {
   for (const k of KEYS) out[k] = v.pose[k] + ((n ?? v).pose[k] - v.pose[k]) * t
   if (v.slide && v.pose.chip) out.oy -= held * (1 - t)
   const was = active; active = t > .5 ? i + 1 : i
-  if (was !== active) { FLOOR.forEach(([id]) => $('#m-' + id).classList.toggle('now', VIEWS[active].chip === id || VIEWS[active].also === id)); wafer.want = 0; for (const c of Object.values(chips)) c.leave() }
+  if (was !== active) { FLOOR.forEach(([id]) => $('#m-' + id).classList.toggle('now', VIEWS[active].chip === id)); wafer.want = 0; for (const c of Object.values(chips)) c.leave() }
   return out
 }
 
@@ -192,6 +192,7 @@ const purse = () => { const g = chips.tower.game; $('#purse').textContent = `${g
 chips.tower.changed = purse; purse(); on('#wave', () => chips.tower.start())
 on('#rematch', () => { chips.chess.reset(); chips.chess.say('New game. You play white.') })
 
+on('#fresh', () => chips.snow.reset())
 const tune = chips.tonegem; on('#play', () => tune.play()); on('#silence', () => tune.clear()); tune.changed = () => { $('#play').textContent = tune.playing ? 'Stop' : 'Play' }
 const gear = chips.gear; on('#unplug', () => gear.start()); gear.changed = () => { const g = gear.game; $('#timer').textContent = g.state === 'idle' ? '' : `${Math.max(0, Math.ceil(GOAL_SECONDS - g.time))} seconds left`; $('#unplug').textContent = g.state === 'idle' ? 'Start' : 'Start over' }
 const photo = chips.photo; on('#develop', () => photo.expose(0, 0, 99)); on('#again', () => { photo.next(); photo.say('New frame. Drag across the pixels to expose it.') })
@@ -237,7 +238,7 @@ on('#clear', () => { bits.fill(0); paintPad() }); on('#initials', () => { bits =
 /* ---------- labels that ride on the 3D scene ---------- */
 const tags = [
   ...FLOOR.map(([id]) => { const el = document.createElement('a'); el.href = '#' + LINK[id]; el.textContent = NAME[id]; return { el, view: 1, chip: chips[id], at: new T.Vector3(0, -.75, chips[id].d / 2 + .1) } }),
-  ...chips.sync.labels.map(l => { const el = document.createElement('span'); el.textContent = l.text; return { el, view: 3, chip: chips.sync, at: l.at } }),
+  ...chips.sync.labels.map(l => { const el = document.createElement('span'); el.textContent = l.text; return { el, view: VIEWS.findIndex(v => v.chip === 'sync'), chip: chips.sync, at: l.at } }),
 ]
 $('#labels').append(...tags.map(t => t.el))
 

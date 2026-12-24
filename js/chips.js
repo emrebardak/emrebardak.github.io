@@ -174,10 +174,10 @@ export class Erp extends Chip {
 
 export class Chain extends Chip {
   constructor() {
-    super(5, 2, 360)
-    this.blocks = new Boxes(36, { film: .85, nm: 250 }); let i = 0
-    for (let m = 0; m < 3; m++) for (let k = 0; k < 12; k++) { this.blocks.put(i, -1.6 + m * 1.6 + (k % 4 - 1.5) * .26, 0, ((k / 4 | 0) - 1) * .36, .22, .16 + ((k * 7 + m * 5) % 6) * .07, .3); this.blocks.paint(i++, mix(C.deep, [C.pink, C.violet, C.teal][m], .6)) }
-    this.flow = new Boxes(10, { film: 0, edge: 0 }); this.group.add(this.blocks, this.flow); this.rate = .35
+    super(10, 2, 360)
+    this.blocks = new Boxes(72, { film: .85, nm: 250 }); let i = 0
+    for (let m = 0; m < 3; m++) for (let k = 0; k < 24; k++) { this.blocks.put(i, -3.2 + m * 3.2 + (k % 8 - 3.5) * .28, 0, ((k / 8 | 0) - 1) * .36, .22, .16 + ((k * 7 + m * 5) % 6) * .07, .3); this.blocks.paint(i++, mix(C.deep, [C.pink, C.violet, C.teal][m], .6)) }
+    this.flow = new Boxes(16, { film: 0, edge: 0 }); this.group.add(this.blocks, this.flow); this.rate = .35
   }
-  update(dt, t) { for (let i = 0; i < 10; i++) { const u = (t * this.rate + i / 10) % 1; this.flow.put(i, -2.2 + u * 4.4, .04, .72, .16, .07, .07); this.flow.paint(i, C.pale, 1) } }
+  update(dt, t) { for (let i = 0; i < 16; i++) { const u = (t * this.rate * .5 + i / 16) % 1; this.flow.put(i, -4.7 + u * 9.4, .04, .72, .16, .07, .07); this.flow.paint(i, C.pale, 1) } }
 }

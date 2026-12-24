@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Emre Bardak</title>
-<meta name="claude:search" content="Interactive 3D portfolio of Emre Bardak, a computer engineering student in Istanbul. A silicon wafer in an amber cleanroom is cut into floating chips, and each chip is a project you can play: tower defense, chess with portals, a music pad, a battery juggling game, a camera sensor, a small CPU you can program and more. Visitors can also draw a pixel doodle that prints across the wafer.">
+<meta name="claude:search" content="Interactive 3D portfolio of Emre Bardak, a computer engineering student in Istanbul. A silicon wafer in an amber cleanroom is cut into floating chips, and each chip is a project you can play: a snow yard, tower defense, chess with portals, a music pad, a battery juggling game, a camera sensor, a small CPU you can program and more. Visitors can also draw a pixel doodle that prints across the wafer.">
 <meta name="description" content="Emre Bardak, computer engineering student in Istanbul. Processors, toolchains and apps, all playable.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="text-scale" content="scale">
@@ -19,7 +19,7 @@
 <header>
   <button id="menu-button" popovertarget="menu" aria-label="Open the map of projects">
     <svg id="map" viewBox="-7.7 -7.7 15.4 15.4" aria-hidden="true"></svg>
-    <span id="count">0 of 9 powered</span>
+    <span id="count">0 of 10 powered</span>
   </button>
   <nav id="menu" popover aria-label="Projects">
     <ul id="links"></ul>
@@ -43,11 +43,26 @@
   <section id="die">
     <div class="pin">
       <div class="copy">
-        <h2>One die, ten blocks</h2>
-        <p>Every block is something I've built. Nine are playable, most of them small browser versions of the real project. Finish one and it powers up.</p>
-        <p>Scrolling takes you down the stack, from phone screens to logic. Tap a block to fly straight to it.</p>
+        <h2>One die, eleven blocks</h2>
+        <p>Every block is something I've built. Ten are playable, most of them small browser versions of the real project. Finish one and it powers up.</p>
+        <p>Scrolling takes you down the stack, from a browser game to bare logic. Tap a block to fly straight to it.</p>
       </div>
       <div class="stage"></div>
+    </div>
+  </section>
+
+  <section id="snowyard" class="flip">
+    <div class="pin">
+      <div class="copy">
+        <h2>Snowyard</h2>
+        <p>A first-person snow game that runs in the browser. Walk through deep snow, build snowmen and igloos, then write a card and hang it on a huge Christmas tree, where every visitor can read it.</p>
+        <p class="facts">Plain JavaScript and Three.js, with a small card server on Vercel and Upstash Redis. It works on phones, in English and Turkish. Online since December 2026.</p>
+      </div>
+      <div class="stage" tabindex="0" role="application" aria-label="A snowy yard with a tree. Arrow keys move the marker, Enter rolls the snowball there."></div>
+      <div class="play">
+        <div class="buttons"><a class="go" href="https://snowyard.online/" target="_blank" rel="noopener">Go to site</a><button type="button" id="fresh">Fresh snow</button></div>
+        <p class="status" role="status">Drag or tap to roll the snowball. Three balls make a snowman.</p>
+      </div>
     </div>
   </section>
 
